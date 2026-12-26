@@ -28,6 +28,18 @@ Pro. Los dólares son **a precio de API**: no es lo que pagas, sirven para compa
 
 39 / 295 = **13,2 % del semanal por ventana llena**. De ahí salen 7,6 ventanas por semana, unos 72 $ por ventana y 5,4 $ por cada 1 % semanal.
 
+**Con la oferta x2 y sin ella.** Todo lo anterior se midió con los límites duplicados. Si ambos vuelven a la mitad el 4 de enero de 2027:
+
+| Magnitud | Con la oferta x2 (medido) | Sin la oferta (previsto) |
+|---|---|---|
+| Semanal que gasta una ventana llena | 13,2 % | 13,2 % |
+| Ventanas llenas por semana | 7,6 | 7,6 |
+| Tiempo en llenar una ventana con trabajo continuo | unas 4 h y media | **unas 2 h y cuarto** |
+| Ventana gastada por hora | 22 % | 44 % |
+| Semanal gastado por hora | 2,8 % | 5,6 % |
+| Horas de trabajo continuo por semana | unas 35 | **unas 18** |
+| Trabajo por ventana, a precio de API | 72 $ | 36 $ |
+
 **Cómo se mide.** `control.py` anota los dos porcentajes al abrir y cerrar cada chat. Se juntan los chats seguidos de una misma ventana y se comparan las subidas. Se repite con
 `.\fondo gasto`.
 

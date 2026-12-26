@@ -9,7 +9,8 @@ El diseño se apoya en mediciones propias, realizadas entre el 11 y el 26 de dic
 |---|---|
 | Uso semanal que consume una ventana de 5 h llena | **13,2 %** (de 12,0 a 13,5 % en los tramos largos) |
 | Ventanas llenas que caben en una semana | **7,6** |
-| Consumo por hora de trabajo continuo | 22 % de la ventana y 2,8 % del semanal |
+| Consumo por hora de trabajo continuo, con la oferta x2 | 22 % de la ventana y 2,8 % del semanal |
+| Tiempo en llenar una ventana | Unas 4 h y media con la oferta x2; unas 2 h y cuarto previstas sin ella |
 | Parte del gasto dedicada a leer y releer la conversación | **73 %** |
 | Longitud de chat con menor coste | 169.000 y 225.000 tokens, según la idea |
 | Tokens al abrir un chat, antes y después del bloqueo general | 71.943 → **59.054** (−18 %) |
@@ -51,13 +52,20 @@ figuran en [docs/RESULTADOS.md](docs/RESULTADOS.md).
 
 De estos datos se deduce lo siguiente:
 
-- Una semana admite unas **7,6 ventanas llenas**.
-- Con trabajo continuo, una ventana se agota en unas **4 horas y media**.
-- Una ventana llena equivale a unos **72 $** a precio de API; cada 1 % semanal, a 5,4 $.
+Todas las medidas se tomaron con la oferta x2, vigente hasta el 4 de enero de 2027 a la 1:00. La columna de la derecha es un cálculo que supone que ambos límites vuelven a la mitad:
 
-**Validez.** La muestra abarca dos días, un modelo y un plan, con la oferta x2 activa. Incluye el consumo de cualquier otro chat abierto en esos tramos. Cuando la oferta termine, el 4 de
-enero de 2027, se espera que cada chat consuma el doble de ambos límites: la proporción del 13 % debería mantenerse, pero cada ventana daría para la mitad de trabajo.
-`.\fondo gasto` repite el cálculo con los datos nuevos.
+| Magnitud | Con la oferta x2 (medido) | Sin la oferta (previsto) |
+|---|---|---|
+| Semanal que gasta una ventana llena | 13,2 % | 13,2 % |
+| Ventanas llenas por semana | 7,6 | 7,6 |
+| Tiempo en llenar una ventana con trabajo continuo | unas 4 h y media | **unas 2 h y cuarto** |
+| Ventana gastada por hora | 22 % | 44 % |
+| Semanal gastado por hora | 2,8 % | 5,6 % |
+| Horas de trabajo continuo por semana | unas 35 | **unas 18** |
+| Trabajo por ventana, a precio de API | 72 $ | 36 $ |
+
+**Validez.** La muestra abarca dos días, un modelo y un plan, con la oferta x2 activa. Incluye el consumo de cualquier otro chat abierto en esos tramos. Si la oferta no afectase por igual a los dos
+límites, la proporción del 13 % también cambiaría. `.\fondo gasto` repite el cálculo con los datos registrados.
 
 ### 1.2 Distribución del gasto
 

@@ -25,3 +25,5 @@ if __name__ == "__main__":
     print(f"\nUna ventana de 5 h llena gasta el {lleno:.1f} % del semanal ({' / '.join(f'{x:.1f}' for x in g)} en los tramos largos).")
     print(f"En una semana caben {100 / lleno:.1f} ventanas llenas. Una ventana llena equivale a unos {100 * D / C:.0f} $ a precio de API; un 1 % semanal, a {D / S:.1f} $.")
     print(f"Ritmo real: {C / H:.0f} % de la ventana y {S / H:.1f} % del semanal por hora de trabajo.")
+    if T[0]["ini"] < control.OFERTA_HASTA:
+        print(f"Medido con la oferta x2: así, una ventana se llena en unas {100 * H / C:.1f} h de trabajo continuo. Sin ella, se prevé la mitad: {50 * H / C:.1f} h.")
