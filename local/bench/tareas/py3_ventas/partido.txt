@@ -1,0 +1,31 @@
+=== code
+import re
+import numpy as np
+import pandas as pd
+=== function parse_amount(x)
+- None returns np.nan. A number returns float(x).
+- If text: remove spaces, "€" and "$". "(x)" or "-x" is negative.
+- If the last "." or "," is followed by exactly 1 or 2 final digits, it is the decimal point. All other "." and "," are removed.
+- If the text is not digits with "." or ",", return np.nan.
+>>>
+assert parse_amount("1.234,56 €") == 1234.56 and parse_amount("(45,00)") == -45.0 and parse_amount("1.234") == 1234.0 and parse_amount("1.23") == 1.23 and np.isnan(parse_amount("n/a")) and np.isnan(parse_amount(""))
+=== function parse_date(x)
+- Text "YYYY-MM-DD" or "DD/MM/YYYY" returns a pd.Timestamp.
+- Anything else (None, other text, impossible date) returns pd.NaT.
+>>>
+assert parse_date("04/03/2024") == pd.Timestamp("2024-03-04") and parse_date("31/02/2024") is pd.NaT and parse_date(None) is pd.NaT and parse_date("2024-13-01") is pd.NaT
+=== function clean_text(d)
+d: DataFrame with columns customer and country. Change d in place, return nothing.
+- customer: strip, many spaces to one, lower case.
+- country: strip, upper case. Empty, blank or null becomes "XX".
+>>>
+d = pd.DataFrame({"customer": ["  Ana   B "], "country": [None]}, dtype=object); clean_text(d); assert d.customer[0] == "ana b" and d.country[0] == "XX"
+=== code
+def clean_sales(df):
+    d = df.copy()
+    clean_text(d)
+    d["date"] = pd.to_datetime(pd.Series([parse_date(x) for x in d["date"]], index=d.index, dtype="datetime64[ns]"))
+    d["amount"] = pd.Series([parse_amount(x) for x in d["amount"]], index=d.index, dtype="float64")
+    d = d.dropna(subset=["date", "amount"]).sort_values("date", kind="stable")
+    d = d.drop_duplicates("order_id", keep="last")
+    return d.sort_values("order_id", key=lambda s: s.astype(str)).reset_index(drop=True)

@@ -1,0 +1,17 @@
+=== schema
+users(id INTEGER PRIMARY KEY, name TEXT)
+logins(user_id INTEGER, ts TEXT)  -- "YYYY-MM-DD HH:MM:SS", can be many per day
+=== cte days(user_id, day)
+- Different days with a login for each user. day = date(ts).
+=== cte streaks(user_id, start_day, end_day, len)
+- One row per group of consecutive days of a user in days: first day, last day, number of days.
+- Group by user_id and julianday(day) - ROW_NUMBER() over the days of the user.
+=== cte best(user_id, start_day, end_day, len)
+- For each user, only the row of streaks with the largest len. If two are equal, the one with the latest end_day. Use ROW_NUMBER.
+=== cte current(user_id, len)
+- Rows of streaks where end_day is the largest day in days.
+=== code
+SELECT u.name, COALESCE(b.len, 0) AS longest_streak, b.start_day AS streak_start, b.end_day AS streak_end,
+  COALESCE(c.len, 0) AS current_streak
+FROM users u LEFT JOIN best b ON b.user_id = u.id LEFT JOIN current c ON c.user_id = u.id
+ORDER BY longest_streak DESC, u.name

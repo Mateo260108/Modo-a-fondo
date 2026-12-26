@@ -1,0 +1,5 @@
+{"language":"python","module_name":"z-score móvil","signature":"def rolling_zscore(x, window: int, min_periods: int = 1) -> np.ndarray",
+"dependencies":["numpy (no pandas, no scipy)"],
+"constraints":["Para cada posición i, usa la ventana x[max(0, i-window+1) .. i], ignorando los NaN.","Resultado: (x[i] - media) / desviación típica poblacional (ddof=0) de los valores válidos.","NaN si x[i] es NaN o si hay menos de min_periods valores válidos.","Si todos los valores válidos de la ventana son iguales, el resultado es exactamente 0.0, sin ruido de coma flotante.","Debe ser numéricamente estable: valores del orden de 1e9 con variaciones de 0.001 dan error relativo < 1e-3 (las sumas acumuladas simples no sirven).","Salida float64 de la misma longitud. Acepta listas y enteros. No modificar la entrada ni emitir warnings."],
+"edge_cases":["window < 1, min_periods < 1, min_periods > window o entrada no unidimensional: ValueError.","window mayor que len(x) es válido.","Entrada vacía: array vacío.","200000 elementos con window=50 en menos de 2 s."],
+"examples":["rolling_zscore([1,2,3], 2) == [0., 1., 1.]"]}

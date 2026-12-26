@@ -1,0 +1,34 @@
+=== code
+import heapq
+=== function get_deps(tasks, workers)
+tasks: name -> {"dur": int, "deps": [names]}. "deps" can be missing.
+- Raise ValueError if workers < 1, if any dur < 1, or if a dep is not in tasks.
+- Return a new dict: name -> set of deps.
+>>>
+assert get_deps({"a": {"dur": 1}, "b": {"dur": 1, "deps": ["a", "a"]}}, 1) == {"a": set(), "b": {"a"}}
+=== function topo_order(deps)
+deps: name -> set of names it needs.
+- Return a list of all names where each name comes after its deps.
+- No recursion. Must be fast with 5000 names: first build name -> list of dependents.
+- Raise ValueError("ciclo") if there is a cycle. Do not change deps.
+>>>
+assert topo_order({"b": {"a"}, "a": set()}) == ["a", "b"]
+=== function critical_paths(tasks, deps, order)
+tasks[name]["dur"] is a number. deps: name -> set of names it needs. order: names, each one after its deps.
+- Return a dict: name -> its dur + the largest critical path of the tasks that need it (0 if none).
+- Go through order backwards. No recursion.
+>>>
+assert critical_paths({"a": {"dur": 3}, "b": {"dur": 2}}, {"a": set(), "b": {"a"}}, ["a", "b"]) == {"a": 5, "b": 2}
+=== function simulate(tasks, deps, crit, workers)
+tasks[name]["dur"] is a number. deps: name -> set of names it needs. crit: name -> number. Workers are 0 to workers-1. Time t starts at 0.
+Use three heaps: ready (-crit[name], name), free worker numbers, running (end, worker, name).
+- A task is ready when all its deps have ended. Count the pending deps of each task.
+- Loop while ready or running: first, while there are ready tasks and free workers, start the next ready task on the smallest free worker and save (name, worker, t, t + dur).
+- Then set t to the smallest end in running. Remove all tasks that end at t, free their workers, and add the tasks that become ready.
+- Return the saved tuples sorted by start, then worker. Do not change deps.
+>>>
+assert simulate({"a": {"dur": 3}, "b": {"dur": 2}, "c": {"dur": 2}}, {"a": set(), "b": set(), "c": {"a"}}, {"a": 5, "b": 2, "c": 2}, 2) == [("a", 0, 0, 3), ("b", 1, 0, 2), ("c", 0, 3, 5)]
+=== code
+def plan(tasks, workers):
+    deps = get_deps(tasks, workers)
+    return simulate(tasks, deps, critical_paths(tasks, deps, topo_order(deps)), workers)

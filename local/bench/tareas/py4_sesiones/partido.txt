@@ -1,0 +1,26 @@
+=== code
+import pandas as pd
+
+COLS = ["user", "session_id", "start", "end", "n_events", "n_pages", "duration_s", "bounce"]
+=== function add_session_id(e, gap_minutes)
+e: DataFrame with columns user, ts (datetime64), page. It is sorted by user and ts, index 0, 1, 2...
+- Add a column session_id to e and return e.
+- A new session starts at the first row of a user, or when ts - previous ts of the same user is more than gap_minutes (not equal), or when the calendar day is not the day of the previous ts.
+- session_id is 1, 2, 3... for each user. Use groupby, shift and cumsum. No loops.
+>>>
+e = add_session_id(pd.DataFrame({"user": ["a"] * 3 + ["b"], "ts": pd.to_datetime(["2024-05-01 10:00", "2024-05-01 10:30", "2024-05-01 11:01", "2024-05-01 11:01"]), "page": "x"}), 30); assert e.session_id.tolist() == [1, 1, 2, 1]
+=== function summarize(e)
+e: DataFrame with columns user, session_id, ts (datetime64), page (text or null).
+- Return one row per (user, session_id), sorted by both, index 0, 1, 2...
+- Columns: user, session_id, start (min ts), end (max ts), n_events (number of rows), n_pages (different pages, null not counted), duration_s (end - start in seconds, float), bounce (True if n_events is 1).
+- Use one groupby with named agg. No loops, no apply.
+>>>
+r = summarize(pd.DataFrame({"user": ["a", "a"], "session_id": [1, 1], "ts": pd.to_datetime(["2024-05-01 10:00", "2024-05-01 10:30"]), "page": ["x", None]})); assert r[COLS].values.tolist() == [["a", 1, pd.Timestamp("2024-05-01 10:00"), pd.Timestamp("2024-05-01 10:30"), 2, 1, 1800.0, False]]
+=== code
+def sessionize(events, gap_minutes=30):
+    if gap_minutes <= 0:
+        raise ValueError("gap_minutes")
+    e = events.dropna(subset=["user", "ts"]).sort_values(["user", "ts"], kind="stable").reset_index(drop=True)
+    if e.empty:
+        return pd.DataFrame(columns=COLS)
+    return summarize(add_session_id(e, gap_minutes))[COLS]

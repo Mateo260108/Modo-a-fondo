@@ -1,0 +1,9 @@
+# Privado o de cada equipo: ideas, registro de uso y estado
+bocetos/*
+!bocetos/_PLANTILLA.md
+datos/
+# Registros del servidor del modelo local
+local/bench/resultados/log/
+__pycache__/
+.claude/
+.env

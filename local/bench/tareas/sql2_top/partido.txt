@@ -1,0 +1,14 @@
+=== schema
+categories(id INTEGER PRIMARY KEY, name TEXT)
+products(id INTEGER PRIMARY KEY, name TEXT, category_id INTEGER)  -- category_id can be NULL
+sales(product_id INTEGER, qty INTEGER)  -- negative qty = return
+=== cte totals(id, product, category, units)
+- One row per product id: product name, category name, and units = sum of qty.
+- If category_id is NULL, category is 'Sin categoría'.
+- Only products with sales and units > 0.
+=== cte ranked(category, product, units, rnk, total)
+- One row per row of totals.
+- rnk = DENSE_RANK by units descending in each category. total = sum of units of the category (window function).
+=== code
+SELECT category, product, units, rnk AS rank, ROUND(100.0 * units / total, 1) AS share_pct
+FROM ranked WHERE rnk <= 3 ORDER BY category, rnk, product

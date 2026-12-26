@@ -1,0 +1,12 @@
+=== schema
+movements(id INTEGER PRIMARY KEY, product TEXT, ts TEXT, kind TEXT, qty INTEGER, unit_cents INTEGER)  -- kind "IN" (buy, unit_cents = cost) or "OUT" (sale, unit_cents = price)
+=== cte ranges(id, product, kind, qty, unit_cents, range_start, range_end)
+- One row per movement.
+- range_end = running SUM(qty) by product and kind, ordered by ts, id, up to this row (ROWS UNBOUNDED PRECEDING). range_start = range_end - qty.
+=== cte costs(out_id, cogs_cents)
+- Join each OUT row o of ranges with the IN rows i of the same product where the ranges overlap: i.range_end > o.range_start AND i.range_start < o.range_end.
+- Overlap units = MIN(o.range_end, i.range_end) - MAX(o.range_start, i.range_start).
+- One row per OUT id: cogs_cents = SUM(overlap units * i.unit_cents).
+=== code
+SELECT o.id AS out_id, o.product, o.qty, c.cogs_cents, o.qty * o.unit_cents - c.cogs_cents AS margin_cents
+FROM ranges o JOIN costs c ON c.out_id = o.id ORDER BY o.id

@@ -1,0 +1,28 @@
+=== code
+import re
+import math
+=== function tokenize(expr)
+- Return a list of tuples: ("num", float), ("name", text) or ("op", text).
+- Numbers: 12, 3.5, .5, 2., 1e-3, 1.5E+2. Names: [A-Za-z_][A-Za-z0-9_]*.
+- Ops: // + - * / % ^ ( ) ,
+- Skip spaces. Raise ValueError for any other character.
+>>>
+assert tokenize("2.//x1 ^.5") == [("num", 2.0), ("op", "//"), ("name", "x1"), ("op", "^"), ("num", 0.5)]
+=== function call_function(name, args)
+- name is "min", "max", "abs" or "sqrt". args is a list of floats. Return the result.
+- min and max need 1 or more arguments. abs and sqrt need exactly 1.
+- Raise ValueError for an unknown name, a wrong number of arguments, or sqrt of a negative number.
+>>>
+assert call_function("max", [1.0, 2.0]) == 2.0 and call_function("sqrt", [16.0]) == 4.0
+=== function evaluate(expr, variables=None)
+Evaluate a math expression. tokenize(expr) returns a list of ("num", float), ("name", text), ("op", text). call_function(name, args) runs a function. Write a recursive descent parser with this grammar:
+  add   = mul (("+" | "-") mul)*
+  mul   = unary (("*" | "/" | "//" | "%") unary)*
+  unary = ("+" | "-") unary | power
+  power = atom ("^" unary)?
+  atom  = num | name | name "(" add ("," add)* ")" | "(" add ")"
+- "^" is **. The other operators work like in Python. Return a float.
+- A name followed by "(" is a function. If not, it is a variable in variables.
+- Raise ValueError for an unknown variable, bad syntax, empty text, or tokens left at the end.
+>>>
+assert evaluate("-2^2") == -4.0 and evaluate("2^3^2") == 512.0 and evaluate("max(1, x*2, 3)", {"x": 5}) == 10.0 and evaluate("2^-1") == 0.5

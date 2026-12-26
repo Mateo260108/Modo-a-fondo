@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Longitud óptima de chat</title>
+<style>
+:root{--plano:#f9f9f9;--sup:#fff;--tinta:#191919;--tinta2:#666;--red:#e7e7e7;--eje:#c2c2c2;--s1:#257de0;--s2:#f47230;--s3:#00b894}
+@media(prefers-color-scheme:dark){:root{--plano:#0b0b0b;--sup:#191919;--tinta:#efefef;--tinta2:#9c9c9c;--red:#303030;--eje:#474747;--s1:#338ced;--s2:#e76624;--s3:#00a888}}
+*{box-sizing:border-box}body{margin:0;padding:32px 16px;background:var(--plano);color:var(--tinta);font:15px/1.5 system-ui,sans-serif}
+main{max-width:880px;margin:auto}h1{font-size:24px;margin:0 0 4px}h2{font-size:18px;margin:0}p{margin:0 0 20px;color:var(--tinta2)}
+section{background:var(--sup);border:1px solid var(--red);border-radius:12px;padding:20px;margin:0 0 20px;position:relative}
+dl{display:flex;flex-wrap:wrap;gap:12px 32px;margin:12px 0 16px}dt{color:var(--tinta2);font-size:13px}dd{margin:0;font-size:20px;font-weight:600}
+.ley{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:13px;color:var(--tinta2)}.ley span::before{content:"";display:inline-block;vertical-align:middle;margin-right:6px;width:16px;height:2px;background:var(--c)}
+.ley .p::before{width:9px;height:9px;border-radius:50%}.ley .f::before{height:10px;opacity:.18;border-radius:2px}
+svg{display:block;width:100%;height:auto;outline-offset:4px}svg text{fill:var(--tinta2);font-size:12px}
+.tip{position:absolute;pointer-events:none;background:var(--sup);border:1px solid var(--eje);border-radius:8px;padding:8px 10px;font-size:13px;white-space:nowrap;display:none;z-index:1}
+.tip b{margin-right:6px}.tip div{color:var(--tinta2)}.tip div b{color:var(--tinta)}
+details{margin-top:12px;font-size:13px}summary{cursor:pointer;color:var(--tinta2)}.tabla{overflow-x:auto}table{border-collapse:collapse;margin-top:8px;min-width:560px;width:100%}th,td{text-align:right;padding:4px 8px;border-bottom:1px solid var(--red);font-variant-numeric:tabular-nums}th:first-child,td:first-child{text-align:left}th{color:var(--tinta2);font-weight:500}
+</style></head><body><main><h1>Longitud óptima de chat</h1><p>Tokens de contexto con los que cada idea gasta menos. Dentro de la franja, la diferencia es menor de un 3 %.</p><div id="g"></div></main>
+<script>
+const D=/*DATOS*/[],N=v=>Math.round(v).toLocaleString("es-ES",{useGrouping:"always"}),S="http://www.w3.org/2000/svg";
+const el=(t,a={},h)=>{const e=document.createElement(t);for(const k in a)e.setAttribute(k,a[k]);if(h!=null)e.textContent=h;return e},sv=(t,a,h)=>{const e=document.createElementNS(S,t);for(const k in a)e.setAttribute(k,a[k]);if(h!=null)e.textContent=h;return e};
+const hora=f=>f.slice(8,10)+"/"+f.slice(5,7)+" "+f.slice(11);
+if(!D.length)g.textContent="Todavía no hay chats medidos.";
+for(const d of D){
+  const C=d.chats,u=C.at(-1),s=el("section"),dl=el("dl");s.append(el("h2",{},d.idea),dl);
+  for(const[k,v]of[["Cambiar de chat a",N(u.tope)],["No empezar otra iteración desde",N(u.tope_iteracion)],["Óptimo estimado",N(u.optimo)],["Basado en",u.chats+(u.chats==1?" chat":" chats")+" ("+Math.round(u.peso*100)+" % medido)"],["Notas que lee cada chat",N(d.notas/1000)+" KB"]]){const x=el("div");x.append(el("dt",{},k),el("dd",{},v));dl.append(x)}
+  const l=el("div",{class:"ley"});for(const[t,c,k]of[["Óptimo","--s1",""],["Franja donde da casi igual","--s1","f"],["Donde acabó cada chat","--s2","p"],["Contexto tras leer las notas","--s3",""]])l.append(el("span",{class:k,style:`--c:var(${c})`},t));s.append(l);
+  const W=840,H=320,L=64,R=16,T=16,B=32,M=Math.ceil(Math.max(...C.flatMap(c=>[c.hasta,c.final]))/50000)*50000,X=i=>C.length<2?(L+W-R)/2:L+12+i*(W-L-R-24)/(C.length-1),Y=v=>T+(1-v/M)*(H-T-B);
+  const q=sv("svg",{viewBox:`0 0 ${W} ${H}`,tabindex:0,role:"img","aria-label":`${d.idea}: óptimo estimado ${N(u.optimo)} tokens tras ${C.length} chats. Los datos están en la tabla.`});
+  for(let v=0;v<=M;v+=M>300000?100000:50000)q.append(sv("line",{x1:L,x2:W-R,y1:Y(v),y2:Y(v),stroke:v?"var(--red)":"var(--eje)"}),sv("text",{x:L-8,y:Y(v)+4,"text-anchor":"end"},N(v)));
+  const paso=Math.ceil(C.length/6);C.forEach((c,i)=>{if(i%paso==0)q.append(sv("text",{x:X(i),y:H-10,"text-anchor":"middle"},hora(c.fecha)))});
+  const P=k=>C.map((c,i)=>X(i)+","+Y(c[k]));
+  q.append(sv("polygon",{points:[...P("hasta"),...P("desde").reverse()].join(" "),fill:"var(--s1)",opacity:.14}));
+  for(const[k,c]of[["ini","--s3"],["optimo","--s1"]])q.append(sv("polyline",{points:P(k).join(" "),fill:"none",stroke:`var(${c})`,"stroke-width":2,"stroke-linejoin":"round"}));
+  const guia=sv("line",{y1:T,y2:H-B,stroke:"var(--eje)",visibility:"hidden"});q.append(guia);
+  C.forEach((c,i)=>q.append(sv("circle",{cx:X(i),cy:Y(c.final),r:4.5,fill:"var(--s2)",stroke:"var(--sup)","stroke-width":2})));
+  const tip=el("div",{class:"tip"});let act=C.length-1;
+  const ver=i=>{act=Math.max(0,Math.min(C.length-1,i));const c=C[act],b=q.getBoundingClientRect(),z=s.getBoundingClientRect(),x=b.left-z.left+X(act)/W*b.width;guia.setAttribute("x1",X(act));guia.setAttribute("x2",X(act));guia.setAttribute("visibility","visible");
+    tip.replaceChildren(el("div",{},hora(c.fecha)));for(const[k,t]of[["optimo","óptimo"],["final","final del chat"],["ini","tras leer las notas"]]){const r=el("div");r.append(el("b",{},N(c[k])),t);tip.append(r)}
+    tip.style.display="block";tip.style.top=b.top-z.top+12+"px";tip.style.left=Math.max(4,x+tip.offsetWidth+16>z.width?x-tip.offsetWidth-10:x+10)+"px"},quitar=()=>{tip.style.display="none";guia.setAttribute("visibility","hidden")};
+  q.addEventListener("pointermove",e=>{const b=q.getBoundingClientRect(),x=(e.clientX-b.left)/b.width*W;ver(C.length<2?0:Math.round((x-L-12)/(W-L-R-24)*(C.length-1)))});q.addEventListener("pointerleave",quitar);q.addEventListener("focus",()=>ver(act));q.addEventListener("blur",quitar);
+  q.addEventListener("keydown",e=>{const k={ArrowLeft:-1,ArrowRight:1}[e.key];if(k){e.preventDefault();ver(act+k)}});
+  const t=el("table"),fila=(v,c)=>{const r=el("tr");v.forEach(x=>r.append(el(c,{},x)));return r};t.append(fila(["Chat","Modelo","Tras leer notas","Final","Óptimo","Franja","Topes"],"th"));
+  [...C].reverse().forEach(c=>t.append(fila([hora(c.fecha),c.modelo.replace("claude-",""),N(c.ini),N(c.final),N(c.optimo),N(c.desde)+" a "+N(c.hasta),N(c.tope)+" / "+N(c.tope_iteracion)],"td")));
+  const de=el("details"),caja=el("div",{class:"tabla"});caja.append(t);de.append(el("summary",{},"Ver los datos"),caja);s.append(q,tip,de);g.append(s)}
+</script></body></html>
