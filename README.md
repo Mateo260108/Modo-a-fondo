@@ -14,7 +14,6 @@ El diseño se apoya en mediciones propias, realizadas entre el 11 y el 26 de dic
 | Parte del gasto dedicada a leer y releer la conversación | **73 %** |
 | Longitud de chat con menor coste | 169.000 y 225.000 tokens, según la idea |
 | Tokens al abrir un chat, antes y después del bloqueo general | 71.943 → **59.054** (−18 %) |
-| Aciertos del modelo local con comprobación automática | **27 de 30** (90 %) |
 
 ## Índice
 
@@ -29,6 +28,7 @@ El diseño se apoya en mediciones propias, realizadas entre el 11 y el 26 de dic
 9. [Estructura y ajustes](#9-estructura-y-ajustes)
 10. [Resolución de problemas](#10-resolución-de-problemas)
 11. [Estado de las pruebas](#11-estado-de-las-pruebas)
+12. [Trabajo sin Claude: Modo Qwen](#12-trabajo-sin-claude-modo-qwen)
 
 ## 1. Resultados medidos
 
@@ -119,18 +119,10 @@ Compactar un chat entre 210.000 y 310.000 tokens lo deja en 74.000-84.000 y cues
 
 ### 1.5 Modelo local
 
-Equipo: RTX A5000 portátil con 16 GB. Modelo elegido: GPT-OSS 20B (MXFP4) con razonamiento medio.
+Los chats pueden encargar piezas de código a Qwen4, un modelo que corre en el mismo equipo. En las 30 pruebas acertó todas y ahorró un 48 % de los tokens de escribir código. Como escribir es una parte pequeña del gasto,
+el ahorro total es de entre un 3 y un 6 %, calculado con el modelo anterior. Por eso está desactivado por defecto.
 
-| Configuración | Aciertos | Tiempo mediano | Ahorro al escribir código |
-|---|---|---|---|
-| Sin comprobación automática | 47 de 60 (78 %) | 36 s | 24 % |
-| **Con `delegar.py`** | **27 de 30 (90 %)** | **44 s** | **34 %** |
-
-- El ahorro estimado baja al 31 % en lotes de cinco encargos y al 18 % en encargos sueltos.
-- Sobre el consumo total, el ahorro calculado es de **entre un 3 y un 6 %**, porque escribir código es una parte pequeña del gasto. Por este motivo, el modelo local está desactivado por defecto.
-- En funciones de unas 10 líneas, el encargo cuesta más que el código: 87 tokens frente a 69.
-
-Los tiempos corresponden a la ejecución de una tarea cada vez. La comparación con los modelos descartados está en [docs/RESULTADOS.md](docs/RESULTADOS.md#5-modelo-local).
+Las medidas completas están en el proyecto aparte, [Modo Qwen](#12-trabajo-sin-claude-modo-qwen).
 
 ### 1.6 Aspectos sin medir
 
@@ -165,7 +157,7 @@ Se definen en la cabecera de la ficha. Las que se indican al arrancar quedan gua
 | `dificultad` | De 0 a 10 | La puntúa Claude y anota el motivo |
 | `esfuerzo` | `bajo`, `medio`, `alto`, `extra`, `max` | El que corresponde a la dificultad |
 | `remoto` | `sí` o `no`: seguimiento desde el móvil | `no` |
-| `local` | `sí` o `no`: uso de GPT-OSS 20B | `no` |
+| `local` | `sí` o `no`: los chats pueden encargar piezas a Qwen4. Necesita [Modo Qwen](#12-trabajo-sin-claude-modo-qwen) | `no` |
 | `navegador` | `sí` o `no`: acceso a webs | `sí`; con `no`, el arranque baja de unos 29.000 a unos 20.000 tokens |
 | `estado` | `borrador`, `lista`, `en curso`, `terminada`, `bloqueada` | `borrador` |
 | `prioridad` | 1 precede a 9 | 5 |
@@ -190,13 +182,10 @@ Los criterios completos figuran en [motor/DIFICULTAD.md](motor/DIFICULTAD.md).
 
 ### Modelo local
 
-Con `--local`, o `local: sí` en la ficha, los chats pueden encargar piezas de código a GPT-OSS 20B. `delegar.py` prueba cada pieza en una copia del proyecto y solo la entrega si supera los tests; en caso contrario, la escribe
-Claude. Sin esta opción, los chats no reciben ninguna instrucción al respecto y no se consumen tokens adicionales.
+Con `--local`, o `local: sí` en la ficha, los chats pueden encargar piezas de código a Qwen4. Cada pieza se prueba en una copia del proyecto y solo se entrega si supera los tests; en caso contrario, la escribe Claude.
+Sin esta opción, los chats no reciben ninguna instrucción al respecto y no se consumen tokens adicionales.
 
-Resulta adecuado para varios encargos simultáneos, de 20 a 100 líneas cada uno y con los tests ya escritos. Requiere la gráfica libre. El código generado se ejecuta en el equipo con límite de tiempo, pero sin
-aislamiento completo.
-
-Uso directo: `python local\delegar.py encargo.md`. Ahorro acumulado: `python local\delegar.py --resumen`.
+Necesita la carpeta `modo-qwen` junto a esta y la gráfica libre. Resulta adecuado para varios encargos simultáneos, de 20 a 100 líneas cada uno y con los tests ya escritos.
 
 ## 4. Uso desde la terminal o VS Code
 
@@ -215,7 +204,7 @@ En VS Code basta con abrir esta carpeta y su terminal integrada. No se necesita 
 .\fondo nueva "Mi idea"                             # crea la ficha
 .\fondo mi-idea --modelo "Opus 5.6"                 # trabaja hasta terminar o agotar el plazo
 .\fondo mi-idea --remoto                            # añade el seguimiento desde el móvil
-.\fondo mi-idea --local                             # añade el modelo local
+.\fondo mi-idea --local                             # permite encargar piezas a Qwen4
 .\fondo mi-idea --esfuerzo alto --hasta 21:30       # esfuerzo manual y hora de fin
 .\fondo mi-idea --sin-horario                       # permite trabajar fuera de 7:00 a 22:00
 .\fondo mi-idea --simular                           # muestra lo que haría, sin consumo
@@ -241,9 +230,6 @@ Dos acciones quedan reservadas al usuario:
 - **Modo Automático:** en cada tarea nueva, «Programadas» > la tarea > Editar > Automático. En Manual, el trabajo se detiene a la espera de permisos.
 - **Remote Control:** la app no permite que un chat programado se conecte por sí mismo. Debe activarse «Connect new sessions to Remote Control» en Ajustes, que afecta a todos los chats nuevos, o
   escribirse `/remote-control` en el chat correspondiente.
-
-**Revisión diaria.** A las 7:00, la tarea «Revisión de uso semanal» comprueba si va a quedar uso semanal sin aprovechar. Solo en ese caso envía un aviso y solicita autorización para dedicarlo a las ideas
-pendientes.
 
 ## 6. Funcionamiento interno
 
@@ -293,6 +279,19 @@ El método general, aplicable a cualquier proyecto, se describe en [docs/METODO_
 | Reanudar | Repetir la orden de arranque |
 | Reabrir una idea terminada | Cambiar su ficha a `estado: lista` |
 
+### Aviso de uso semanal sin aprovechar
+
+`motor/vigia.py` arranca con Windows, consulta el uso cada hora y muestra una notificación si se va a perder uso semanal. Tras avisar una vez se cierra hasta el siguiente inicio de sesión en Windows. No necesita
+la app ni gasta tokens: lee la orden `/usage` de Claude Code. Si lleva una hora sin poder leerla, también avisa. Mientras hay una idea trabajando no avisa.
+
+```powershell
+python motor\vigia.py ahora       # uso y decisión de este momento
+python motor\vigia.py probar      # notificación de prueba
+python motor\vigia.py instalar    # lo añade al inicio de Windows; «quitar» lo retira
+```
+
+Las consultas quedan en `datos/vigia.log`. Sustituye desde el 30 de diciembre de 2026 a la tarea «Revisión de uso semanal» de la app, que sigue ahí en pausa.
+
 ## 8. Permisos y límites
 
 - **Permitido:** escribir en la carpeta de la idea, instalar en ella dependencias de registros oficiales y hacer commits locales.
@@ -318,16 +317,16 @@ botones. Las habilidades de `skillOverrides` siguen disponibles al escribir su n
 | `motor/control.py` | Decisión de seguir, esperar o parar |
 | `motor/optimo.py`, `motor/consumo.py` | Medición de cada chat y cálculo del relevo |
 | `motor/estado.py` | Lectura de los límites de uso en la terminal |
+| `motor/vigia.py` | Aviso de uso semanal sin aprovechar |
 | `motor/TURNO.md` | Reglas que recibe cada chat |
 | `motor/ARRANCAR.md` | Pasos del arranque desde la app |
 | `motor/DIFICULTAD.md` | Criterios de dificultad |
 | `datos/` | Registro de chats, medidas y estado actual |
 | `analisis/` | Informes de gasto: `ventana.py`, `resumen.py`, `desglose.py`, `simular.py` |
-| `local/` | Modelo local y sus pruebas |
 | `docs/` | Resultados medidos y método de iteraciones |
 
-Fuera de esta carpeta se encuentran la orden `/fondo` (`~/.claude/skills/fondo/`), las tareas programadas (`~/.claude/scheduled-tasks/`) y el bloqueo general (`~/.claude/settings.json`). Si se traslada la carpeta, hay que
-actualizar la ruta en las dos primeras y en el `CLAUDE.md` de cada idea.
+Fuera de esta carpeta se encuentran la orden `/fondo` (`~/.claude/skills/fondo/`), las tareas programadas (`~/.claude/scheduled-tasks/`), el bloqueo general (`~/.claude/settings.json`) y el acceso directo del vigilante en la carpeta Inicio de Windows. Si se traslada la carpeta, hay que
+actualizar la ruta en las dos primeras y en el `CLAUDE.md` de cada idea, y repetir `vigia.py instalar`.
 
 Ajustes principales, al comienzo de `motor/control.py`:
 
@@ -350,7 +349,8 @@ Un modelo nuevo funciona sin cambios. Para que sus medidas sean correctas, se de
 | «Fuera de horario» | Esperar a las 7:00 o añadir `--sin-horario` |
 | «Ya hay un chat trabajando en esta idea» | Está abierto en la app o en otra terminal. Tras un cierre brusco, esperar 90 minutos o borrar su archivo en `datos/abiertos/` |
 | «no se pueden leer los límites de uso» | Usar una sesión del plan: con una clave de API no están disponibles |
-| «modelo desconocido» | Escribirlo con el formato `Opus 5.6` |
+| «modelo desconocido» | Escribirlo con el formato `Opus 5.6`. Qwen4 se usa desde su propia carpeta |
+| «hace falta la carpeta modo-qwen» | Descargar Modo Qwen junto a esta carpeta, o quitar `local: sí` de la ficha |
 | Un chat de la app queda a la espera de permisos | Poner su tarea en Automático |
 | La app no abre el chat siguiente | Comprobar que la app está abierta y el equipo encendido |
 
@@ -359,15 +359,23 @@ Un modelo nuevo funciona sin cambios. Para que sus medidas sean correctas, se de
 | Componente | Estado |
 |---|---|
 | Decisiones, dificultad, opciones, relevo y límites | Pruebas automáticas superadas: `cd motor; python test_control.py` |
-| Modelo local | 13 pruebas automáticas superadas y 30 tareas de examen |
 | Terminal: apertura, dificultad, trabajo, relevo y parada | Probado con Claude Code real, un servidor simulado y límites ficticios |
-| Terminal con cuenta del plan: límites reales, modo Automático y Remote Control | **Sin probar:** requiere iniciar sesión |
+| Terminal con cuenta del plan: sesión y límites reales | Comprobado el 30 de diciembre de 2026 |
+| Terminal con cuenta del plan: relevo entre chats y Remote Control | **Sin probar** |
+| Aviso de uso semanal | Pruebas automáticas superadas (`cd motor; python test_vigia.py`), consulta real y notificación de prueba; **sin probar** tras reiniciar el equipo |
 | App: chats por tareas programadas | Utilizado el 24 y el 25 de diciembre con la versión anterior |
 | App: orden `/fondo` y carpeta nueva | Comprobado que la orden se carga; **sin probar** de principio a fin |
 
+## 12. Trabajo sin Claude: Modo Qwen
+
+[Modo Qwen](https://github.com/Mateo260108/Modo-qwen) es un proyecto aparte con el mismo método, pero el trabajo lo hace entero un modelo que corre en este equipo, sin consumir plan. Incluye su propio modo persistente, el programa de encargos que usa
+`local: sí`, todas las mediciones y la comparación de modelos locales.
+
+Los dos funcionan por separado. Para que los chats de Claude puedan encargarle piezas, las dos carpetas tienen que estar juntas: `modo-a-fondo/` y `modo-qwen/`.
+
 ## Contenido del repositorio
 
-Las fichas de las ideas (`bocetos/`), el registro de uso (`datos/`) y los registros del servidor local quedan excluidos mediante `.gitignore`. La orden `/fondo`, las tareas programadas y el bloqueo general
+Las fichas de las ideas (`bocetos/`) y el registro de uso (`datos/`) quedan excluidos mediante `.gitignore`. La orden `/fondo`, las tareas programadas y el bloqueo general
 residen en la configuración de Claude de cada equipo y tampoco se incluyen: con una copia del repositorio funciona el arranque desde la terminal. `.\fondo gasto` necesita chats propios ya registrados.
 
 Los repositorios de las ideas son exclusivamente locales.

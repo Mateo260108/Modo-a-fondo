@@ -46,6 +46,8 @@ FAMILIAS = ("opus", "sonnet", "haiku", "fable")
 NAVEGADOR = "mcp__Claude_Browser"                        # solo se bloquea si la ficha dice `navegador: no`
 
 BASE = pathlib.Path(__file__).resolve().parents[1]
+QWEN = BASE.parent / "modo-qwen"                          # proyecto aparte y opcional: solo hace falta con `local: sí`
+DELEGAR = QWEN / "harness/delegar.py"
 TERMINAL = "FONDO_IDEA" in os.environ                      # lo pone fondo.py en los chats que abre
 CAMPOS = ["idea", "inicio", "fin", "semanal_antes", "semanal_despues", "cinco_antes", "cinco_despues", "motivo"]
 
@@ -96,6 +98,7 @@ def escribir(p, **datos):
 
 def modelo_id(nombre):
     """«Opus 5.6» o «claude-opus-5-6» -> claude-opus-5-6."""
+    if nombre.strip().lower().startswith("qwen"): sys.exit(f"Qwen4 trabaja desde su propia carpeta: {QWEN}\\qwen.cmd")
     s = re.sub(r"[ .]+", "-", nombre.strip().lower()).removeprefix("claude-")
     if not re.fullmatch(rf"({'|'.join(FAMILIAS)})-\d+(-\d+)?", s): sys.exit(f"modelo desconocido: «{nombre}». Escríbelo como «Opus 5.6».")
     return "claude-" + s
@@ -112,8 +115,9 @@ def opciones(base, idea):
     c = cabecera(p); nota = c.get("dificultad", "").split("/")[0]; nivel = corto(c.get("esfuerzo", ""))
     if nivel and nivel not in NIVELES: sys.exit(f"{p.name}: el esfuerzo «{c['esfuerzo']}» no es {', '.join(NIVELES)}")
     if nota and not (nota.isdigit() and int(nota) <= 10): sys.exit(f"{p.name}: la dificultad va de 0 a 10")
+    model = modelo_id(c["modelo"]) if "modelo" in c else ""
     nivel = nivel or (NOTA_NIVEL[int(nota)] if nota else "")
-    return dict(idea=idea, ficha=p.name, estado=c.get("estado", ""), modelo=c.get("modelo", ""), model=modelo_id(c["modelo"]) if "modelo" in c else "",
+    return dict(idea=idea, ficha=p.name, estado=c.get("estado", ""), modelo=c.get("modelo", ""), model=model,
                 dificultad=nota, esfuerzo=nivel, effort=NIVELES.get(nivel, ""), remoto=si(c.get("remoto")), local=si(c.get("local")),
                 falta=[k for k, v in (("modelo", "modelo" in c), ("dificultad", nivel)) if not v])
 
@@ -130,6 +134,7 @@ def elegir(base, idea, **cambios):
     cambios = {k: v for k, v in cambios.items() if v is not None}; o = opciones(base, idea)
     if "modelo" in cambios: modelo_id(cambios["modelo"])
     if cambios.get("esfuerzo") and corto(cambios["esfuerzo"]) not in NIVELES: sys.exit(f"el esfuerzo tiene que ser {', '.join(NIVELES)}")
+    if si(cambios.get("local")) and not DELEGAR.is_file(): sys.exit(f"Para encargar piezas a Qwen4 hace falta la carpeta modo-qwen en {QWEN}")
     for k in ("remoto", "local"):
         if k in cambios: cambios[k] = "sí" if si(cambios[k]) else "no"
     if cambios: escribir(base / "bocetos" / o["ficha"], **cambios)
@@ -227,10 +232,10 @@ Los detalles están en `notas/`: abre solo lo que toque. No leas `HISTORIAL.md`:
 """
 
 LOCAL = """===== Modelo local (activado en la ficha)
-Puedes encargar piezas a GPT-OSS 20B, que corre en este equipo, con `python "{delegar}" encargo.md [otro.md ...]` desde la carpeta del proyecto. Al
+Puedes encargar piezas a Qwen4, que corre en este equipo, con `python "{delegar}" encargo.md [otro.md ...]` desde la carpeta del proyecto. Al
 principio de ese archivo está el formato del encargo. Compensa solo si las piezas tienen de 20 a 100 líneas, ya tienen tests y van varias en la misma
-orden. Escribe el encargo entero en inglés simple. No le mandes funciones de menos de 20 líneas, cálculos con ventanas móviles ni diseño. Si responde NO,
-hazlo tú; si dice que la gráfica está ocupada, sigue sin él."""
+orden. Escribe el encargo entero en inglés simple. No le mandes funciones de menos de 20 líneas, cálculos con ventanas móviles ni diseño. Para un algoritmo
+difícil sin tests, añade `hard: yes`: tarda hasta 13 minutos y su «sí» puede ser falso, así que revísalo. Si responde NO, hazlo tú; si dice que la gráfica está ocupada, sigue sin él."""
 
 TAREA = """Eres un chat de trabajo del modo a fondo para la idea «{idea}». Responde en español.
 Carpeta del proyecto: {carpeta}
@@ -334,7 +339,7 @@ def lecturas(base, idea, ficha):
         t = re.sub(r"<!--.*?-->\n*", "", p.read_text(encoding="utf-8-sig"), flags=re.S)
         t = re.sub(rf"^\[{'app' if TERMINAL else 'terminal'}\].*\n", "", t, flags=re.M); t = re.sub(r"^\[(app|terminal)\] ?", "", t, flags=re.M).strip(); total += len(t)
         r.append(f"===== {p.name}\n" + (t if total <= SALIDA_MAX else f"No cabe aquí ({len(t)} caracteres): léelo aparte y recórtalo."))
-    if opciones(base, idea)["local"]: r.append(LOCAL.format(delegar=(BASE / "local/delegar.py").as_posix()))
+    if opciones(base, idea)["local"] and DELEGAR.is_file(): r.append(LOCAL.format(delegar=DELEGAR.as_posix()))
     return "\n\n".join(r)
 
 

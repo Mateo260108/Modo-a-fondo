@@ -1,6 +1,6 @@
 # Arrancar el modo a fondo desde un chat de la app
 
-Lo siguen la orden `/fondo` y la tarea «Revisión de uso semanal». Usa rutas absolutas: `control.py` está en
+Lo sigue la orden `/fondo`. Usa rutas absolutas: `control.py` está en
 la misma carpeta que este archivo. No trabajes tú en las ideas: lo hacen los chats que abren las tareas «Boceto: …».
 
 1. **Qué ideas.** Las que el usuario haya nombrado o, si no nombra ninguna, las de estado `lista` o `en curso`.

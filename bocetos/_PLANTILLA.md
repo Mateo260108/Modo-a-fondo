@@ -15,7 +15,7 @@ navegador: sí
      dificultad: de 0 a 10; decide el esfuerzo. Vacía, la puntúa Claude al arrancar (motor/DIFICULTAD.md). Para fijar el nivel a mano, añade
        `esfuerzo: bajo | medio | alto | extra | max`, que manda sobre la dificultad.
      remoto: `sí` para seguir los chats desde el móvil con Remote Control.
-     local: `sí` para que pueda encargar piezas a GPT-OSS 20B en este equipo. Por defecto no.
+     local: `sí` para que pueda encargar piezas a Qwen4 en este equipo. Necesita la carpeta modo-qwen al lado. Por defecto no.
      navegador: `no` si la idea no necesita abrir ni probar webs; cada chat gasta menos. Se aplica al preparar la idea. -->
 
 ## Qué es

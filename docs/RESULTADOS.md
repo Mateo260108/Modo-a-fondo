@@ -1,6 +1,6 @@
 # Lo que hemos medido
 
-Datos propios, del 11 al 26 de diciembre de 2026: chats guardados en este equipo, el registro del modo a fondo y las pruebas del modelo local. Casi todo con Opus 5.6 y plan
+Datos propios, del 11 al 26 de diciembre de 2026: chats guardados en este equipo y el registro del modo a fondo. Casi todo con Opus 5.6 y plan
 Pro. Los dólares son **a precio de API**: no es lo que pagas, sirven para comparar unos chats con otros.
 
 ## En resumen
@@ -11,7 +11,7 @@ Pro. Los dólares son **a precio de API**: no es lo que pagas, sirven para compa
 | ¿Cuántas caben en una semana? | Unas 7,5 |
 | ¿En qué se va el gasto? | 73 % en leer y releer la conversación; 27 % en lo que escribe Claude |
 | ¿Cuándo conviene cambiar de chat? | Hacia los 250.000 tokens |
-| ¿Compensa el modelo local? | Poco: entre un 3 y un 6 % del total |
+| ¿Compensa el modelo local? | Poco: entre un 3 y un 6 % del total, calculado con GPT-OSS 20B |
 
 ## 1. Una ventana de 5 h, en uso semanal
 
@@ -109,38 +109,17 @@ del control del escritorio.
 
 ## 5. Modelo local
 
-Equipo: RTX A5000 portátil, 16 GB. Elegido: **GPT-OSS 20B (MXFP4), razonando en medio**.
+Los chats pueden encargar piezas de código a un modelo que corre en el mismo equipo:
 
-| Prueba | Aciertos | Tiempo por tarea | Ahorro al escribir código |
+| Modelo, con comprobación automática | Aciertos | Tiempo mediano | Ahorro al escribir código |
 |---|---|---|---|
-| Sin ayuda | 47 de 60 (78 %) | ~36 s | 24 % |
-| **Con `delegar.py`** | **27 de 30 (90 %)** | 44 s de mediana, 59 s de media | **34 %** |
+| **Qwen4 35B-A3B** (elegido desde el 27 de diciembre) | **30 de 30** | **18 s** | **48 %** |
+| GPT-OSS 20B (retirado) | 27 de 30 | 44 s | 37 % |
 
-Los tiempos de las tablas están calculados a la velocidad de una tarea cada vez. Las pruebas se lanzaron varias a la vez, así que `local/bench/resumen.py` da tiempos mayores
-(91 s de mediana en vez de 36, por ejemplo).
+- El ahorro no cuenta lo que cuesta cada llamada. Con GPT-OSS 20B, al contarlo, bajaba al 34 %, y al 18 % en encargos sueltos.
+- En el consumo total, entre un 3 y un 6 %, calculado con GPT-OSS 20B: escribir código es una parte pequeña del gasto.
 
-`delegar.py` prueba lo que escribe el modelo, le devuelve los errores y, si no sale, empieza una vez de cero. Eso último sube los aciertos de 24 a 27.
-
-- El ahorro baja al 31 % en lotes de cinco y al 18 % de uno en uno (estimado). En el consumo total, entre un 3 y un 6 %.
-- En funciones de unas 10 líneas cuesta más encargarlas que escribirlas: 87 tokens frente a 69.
-- Falló dos veces un cálculo estadístico con ventana móvil (z-score) y una consulta SQL.
-- Con encargos enteros en inglés simple es como mejor va. Partirlos en funciones sale a perder.
-
-Descartados:
-
-| Modelo | Aciertos | Tiempo | Por qué no |
-|---|---|---|---|
-| GPT-OSS 20B en bajo | 13 de 30 | — | Falla demasiado |
-| GPT-OSS 20B en alto | 0 de 5 difíciles | hasta 20 min | No deja de pensar |
-| Qwen 3.6 35B a 3 bits, razonando | 4 de 8 | ~206 s | Lento; prueba parada |
-| Qwen 3.6 35B a 3 bits, sin razonar | 8 de 27 | ~24 s | Falla demasiado; prueba parada |
-| Qwen4 35B en bajo | 22 de 30 | ~100 s | Lento |
-| Qwen4 35B en extra | 28 de 30 | 160 s | Muy lento |
-| Qwen 3.5 9B y Gemma 4 26B | Sin probar | — | Por estimación, no cumplirían |
-
-Como referencia, Haiku acierta 30 de 30 en unos 16 segundos, pero gasta de tu plan.
-
-Los datos en bruto están en `local/bench/resultados/`.
+Todo lo medido sobre modelos locales está en [Modo Qwen](https://github.com/Mateo260108/Modo-qwen).
 
 ## 6. Lo que no hemos medido
 

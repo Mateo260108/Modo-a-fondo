@@ -147,8 +147,11 @@ with tempfile.TemporaryDirectory() as t:
     s = f.read_text(encoding="utf-8"); assert s.count("modelo:") == 1 and "motivo: cuesta saber si acierta (2+1+2+1+1)" in s and s.endswith("# X\nprioridad: esto no es cabecera\n")
     falla(c.elegir, b, "x-y", modelo="gpt"); falla(c.elegir, b, "x-y", esfuerzo="mucho"); assert f.read_text(encoding="utf-8") == s
     r = c.preparar(b, "x y.md"); assert (r["model"], r["effort"], r["remoto"]) == ("claude-sonnet-5-6", "medium", True) and "get_usage" in r["prompt"] and "get_usage" not in r["prompt_terminal"]
-    L = c.lecturas(b, "x-y", "x y.md"); assert "A\nR" in L and "T\n" not in L and "GPT-OSS" not in L            # el modelo local, solo si se pide
-    c.elegir(b, "x-y", local="sí"); assert "GPT-OSS" in c.lecturas(b, "x-y", "x y.md")
+    L = c.lecturas(b, "x-y", "x y.md"); assert "A\nR" in L and "T\n" not in L and "Qwen4" not in L            # el modelo local, solo si se pide
+    antes, c.DELEGAR = c.DELEGAR, b / "no-esta.py"                                      # sin la carpeta modo-qwen, avisa y no toca la ficha
+    try: c.elegir(b, "x-y", local="sí"); raise AssertionError("tenía que avisar")
+    except SystemExit as e: assert "modo-qwen" in str(e) and not c.opciones(b, "x-y")["local"]
+    c.DELEGAR = pathlib.Path(__file__); c.elegir(b, "x-y", local="sí"); assert "Qwen4" in c.lecturas(b, "x-y", "x y.md"); c.DELEGAR = antes
     c.TERMINAL = True; assert "T\nR" in c.lecturas(b, "x-y", "x y.md") and "A\n" not in c.lecturas(b, "x-y", "x y.md"); c.TERMINAL = False
     # activar solo unas ideas, ampliar sin pisar lo de otras y trabajar fuera de horario
     ficha(b, "otra.md", "lista"); c.activar(b, d(24, 7), d(24, 21), ["x-y"]); assert c.inicio(b, d(24, 8), "otra", 1, 1)["motivo"] == "no activado"

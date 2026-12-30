@@ -7,9 +7,9 @@
   fondo gasto                          cuánto semanal cuesta una ventana de 5 h, según lo medido
 
 Opciones (se guardan en la ficha, así que basta con decirlas una vez):
-  --modelo "Opus 5.6"                  modelo que hace el trabajo
+  --modelo "Opus 5.6"                  modelo de Claude que hace el trabajo
   --remoto | --sin-remoto              seguir los chats desde el móvil con Remote Control
-  --local | --sin-local                permitir que encargue piezas a GPT-OSS 20B en este equipo
+  --local | --sin-local                permitir que encargue piezas a Qwen4 en este equipo (necesita la carpeta modo-qwen al lado)
   --esfuerzo alto                      bajo, medio, alto, extra o max; sin esto lo decide la dificultad de la idea
 Solo para esta vez:
   --hasta 21:30                        hasta cuándo puede trabajar (sin decirlo, hasta el reset semanal si se conoce o las 22:00 de hoy)
@@ -125,8 +125,9 @@ def un_chat(orden, carpeta, idea):
 
 
 def trabajar(a):
-    idea = control.corto(a.idea); o = control.opciones(BASE, idea); claude = programa(); ahora = datetime.now().astimezone()
+    idea = control.corto(a.idea); o = control.opciones(BASE, idea); ahora = datetime.now().astimezone()
     if o["estado"].lower() in ("terminada", "bloqueada"): sys.exit(f"La ficha dice «estado: {o['estado']}». Ponla en «lista» si quieres seguir.")
+    claude = programa()
     if not a.simular:
         if o["falta"] and "modelo" in o["falta"] and not a.modelo:
             if not sys.stdin.isatty(): sys.exit('Falta el modelo: añade --modelo "Opus 5.6".')
@@ -176,6 +177,10 @@ def nueva(nombre):
     p.write_text((p.parent / "_PLANTILLA.md").read_text("utf-8").replace("# <Nombre de la idea>", "# " + nombre), encoding="utf-8", newline="\n"); print("Rellena", p)
 
 
+def parar():
+    (BASE / "datos/activado.json").unlink(missing_ok=True)
+
+
 def main():
     sys.stdout.reconfigure(encoding="utf-8")
     p = argparse.ArgumentParser(prog="fondo", description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter, usage=argparse.SUPPRESS)
@@ -187,7 +192,7 @@ def main():
     a = p.parse_args()
     if a.idea is None: lista()
     elif a.idea == "nueva": nueva(a.nombre or sys.exit('Dime el nombre: fondo nueva "Mi idea"'))
-    elif a.idea == "parar": (BASE / "datos/activado.json").unlink(missing_ok=True); print("Parado: cada chat acabará en su siguiente consulta.")
+    elif a.idea == "parar": parar(); print("Parado: cada chat acabará en su siguiente consulta.")
     elif a.idea == "gasto": sys.exit(subprocess.run([sys.executable, "-X", "utf8", str(BASE / "analisis/ventana.py")]).returncode)
     else: trabajar(a)
 

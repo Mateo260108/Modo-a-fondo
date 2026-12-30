@@ -2,8 +2,19 @@
 bocetos/*
 !bocetos/_PLANTILLA.md
 datos/
-# Registros del servidor del modelo local
-local/bench/resultados/log/
+
+# Python
+.venv/
 __pycache__/
+*.pyc
+.pytest_cache/
+
+# Sistema, editores y claves
 .claude/
+.vscode/
+.idea/
 .env
+*.log
+*.tmp
+Thumbs.db
+desktop.ini
